@@ -1,0 +1,10 @@
+<% layout("layouts/boilerplate") %>
+<section class="container-xl empty empty--page" aria-labelledby="error-title">
+  <p class="error-code"><%= status %></p>
+  <h1 id="error-title"><%= status === 404 ? "We couldn't find that page" : "That didn't work" %></h1>
+  <p><%= message %></p>
+  <div class="empty__actions">
+    <a class="btn btn-brand" href="/listings">Browse stays</a>
+    <% if (status !== 404) { %><button class="btn btn-quiet" type="button" data-back>Go back</button><% } %>
+  </div>
+</section>

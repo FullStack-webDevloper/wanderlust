@@ -1,0 +1,14 @@
+<% layout("layouts/boilerplate") %>
+<div class="container-xl form-page">
+  <header class="form-page__head">
+    <h1>List your stay</h1>
+    <p>Tell guests what makes your place worth the trip. You can edit everything later.</p>
+  </header>
+  <%- include("../includes/listing-form", {
+    action: "/listings?_csrf=" + encodeURIComponent(csrfToken()),
+    submitLabel: "Publish stay",
+    isEdit: false,
+    values,
+    categories
+  }) %>
+</div>

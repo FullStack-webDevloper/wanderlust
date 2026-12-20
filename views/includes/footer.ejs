@@ -1,0 +1,37 @@
+<footer class="site-footer">
+  <div class="container-xl footer-grid">
+    <div class="footer-about">
+      <a class="brand brand--light" href="/listings" aria-label="Wanderlust home">
+        <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+          <circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="4"/>
+          <path d="M32 11 41 32 32 53 23 32Z" fill="#F4A72C"/>
+          <path d="M32 11 41 32H23Z" fill="currentColor"/>
+          <circle cx="32" cy="32" r="3.5" fill="#0A3A41"/>
+        </svg>
+        <span class="brand__name">Wanderlust</span>
+      </a>
+      <p>Rooms, mountain cabins, castles and pool villas, hosted by people who know the place.</p>
+    </div>
+    <nav aria-label="Browse by type">
+      <h2 class="footer-title">Browse stays</h2>
+      <ul>
+        <% for (const c of categories) { %><li><a href="/listings?category=<%= encodeURIComponent(c.name) %>"><%= c.name %></a></li><% } %>
+      </ul>
+    </nav>
+    <nav aria-label="Account">
+      <h2 class="footer-title">Hosting</h2>
+      <ul>
+        <li><a href="/listings/new">List your stay</a></li>
+        <% if (!currUser) { %><li><a href="/login">Log in</a></li><li><a href="/signup">Create an account</a></li><% } %>
+      </ul>
+    </nav>
+    <nav aria-label="Legal">
+      <h2 class="footer-title">Legal</h2>
+      <ul>
+        <li><a href="/privacy">Privacy policy</a></li>
+        <li><a href="/terms">Terms of use</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="container-xl footer-base">&copy; <%= year %> Wanderlust</div>
+</footer>

@@ -1,0 +1,125 @@
+<% layout("layouts/boilerplate") %>
+<% const rupees = (n) => "₹" + Number(n).toLocaleString("en-IN"); %>
+<% const placeOf = (l) => (l.location === l.country ? l.location : `${l.location}, ${l.country}`); %>
+
+<section class="hero<%= isFiltered ? ' hero--compact' : '' %>">
+  <div class="container-xl hero__inner">
+    <h1 class="hero__title"><%= isFiltered ? "Stays that match your search" : "Find a stay for your next trip" %></h1>
+    <% if (!isFiltered) { %>
+      <p class="hero__lead">Rooms, mountain cabins, castles and pool villas, hosted by people who know the place.</p>
+    <% } %>
+
+    <form class="finder" role="search" method="GET" action="/listings">
+      <div class="finder__field finder__field--grow">
+        <label for="q">Where to</label>
+        <input id="q" name="q" type="search" maxlength="80" placeholder="City, area or country" value="<%= filters.q %>" autocomplete="off">
+      </div>
+      <div class="finder__field">
+        <label for="category">Type of stay</label>
+        <select id="category" name="category">
+          <option value="">Any type</option>
+          <% for (const c of categories) { %>
+            <option value="<%= c.name %>"<%= filters.category === c.name ? " selected" : "" %>><%= c.name %></option>
+          <% } %>
+        </select>
+      </div>
+      <button class="btn btn-brand finder__go" type="submit"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Search stays</button>
+    </form>
+
+    <% if (popular.length && !isFiltered) { %>
+      <p class="hero__popular">
+        Popular right now:
+        <% popular.forEach((place, i) => { %><a href="/listings?q=<%= encodeURIComponent(place) %>"><%= place %></a><%= i < popular.length - 1 ? ", " : "" %><% }) %>
+      </p>
+    <% } %>
+  </div>
+</section>
+
+<div class="container-xl">
+  <nav class="category-rail" aria-label="Stay types">
+    <a class="category<%= !filters.category ? ' is-active' : '' %>" href="<%= linkTo({ category: '', page: 1 }) %>"<%- !filters.category ? ' aria-current="true"' : '' %>>
+      <i class="fa-solid fa-border-all" aria-hidden="true"></i><span>All stays</span>
+    </a>
+    <% for (const c of categories) { %>
+      <a class="category<%= filters.category === c.name ? ' is-active' : '' %>" href="<%= linkTo({ category: c.name, page: 1 }) %>"<%- filters.category === c.name ? ' aria-current="true"' : '' %>>
+        <i class="<%= c.icon %>" aria-hidden="true"></i><span><%= c.name %></span>
+      </a>
+    <% } %>
+  </nav>
+
+  <div class="results-bar">
+    <p class="results-count" aria-live="polite">
+      <strong><%= total %></strong> <%= total === 1 ? "stay" : "stays" %><%= filters.q ? ` for “${filters.q}”` : "" %><%= filters.category ? ` in ${filters.category}` : "" %>
+      <% if (isFiltered) { %><a class="results-clear" href="/listings">Clear filters</a><% } %>
+    </p>
+    <form class="refine" method="GET" action="/listings">
+      <% if (filters.q) { %><input type="hidden" name="q" value="<%= filters.q %>"><% } %>
+      <% if (filters.category) { %><input type="hidden" name="category" value="<%= filters.category %>"><% } %>
+      <div class="refine__field">
+        <label for="minPrice">Min ₹</label>
+        <input id="minPrice" name="minPrice" type="number" inputmode="numeric" min="0" step="100" value="<%= filters.minPrice %>" placeholder="0">
+      </div>
+      <div class="refine__field">
+        <label for="maxPrice">Max ₹</label>
+        <input id="maxPrice" name="maxPrice" type="number" inputmode="numeric" min="0" step="100" value="<%= filters.maxPrice %>" placeholder="Any">
+      </div>
+      <div class="refine__field">
+        <label for="sort">Sort by</label>
+        <select id="sort" name="sort" data-autosubmit>
+          <option value="newest"<%= filters.sort === "newest" ? " selected" : "" %>>Newest</option>
+          <option value="top"<%= filters.sort === "top" ? " selected" : "" %>>Top rated</option>
+          <option value="price-asc"<%= filters.sort === "price-asc" ? " selected" : "" %>>Price: low to high</option>
+          <option value="price-desc"<%= filters.sort === "price-desc" ? " selected" : "" %>>Price: high to low</option>
+        </select>
+      </div>
+      <button class="btn btn-outline-brand btn-sm" type="submit">Apply</button>
+    </form>
+  </div>
+
+  <% if (listings.length === 0) { %>
+    <div class="empty">
+      <i class="fa-regular fa-compass" aria-hidden="true"></i>
+      <% if (isFiltered) { %>
+        <h2>No stays match that search</h2>
+        <p>Try a different place, widen your price range, or clear the filters to see every stay.</p>
+        <a class="btn btn-brand" href="/listings">Clear filters</a>
+      <% } else { %>
+        <h2>No stays have been listed yet</h2>
+        <p>Be the first to host one. It takes a couple of minutes.</p>
+        <a class="btn btn-brand" href="/listings/new">List your stay</a>
+      <% } %>
+    </div>
+  <% } else { %>
+    <div class="stay-grid">
+      <% listings.forEach((l, i) => { %>
+        <article class="stay">
+          <div class="stay__media">
+            <img src="<%= img(l.image && l.image.url, 640) %>" alt="<%= l.title %>" width="640" height="480" <%- i < 3 ? 'fetchpriority="high"' : 'loading="lazy"' %> decoding="async">
+            <% if (l.category) { %><span class="stay__tag"><%= l.category %></span><% } %>
+          </div>
+          <div class="stay__body">
+            <div class="stay__row">
+              <h2 class="stay__title"><a class="stretched-link" href="/listings/<%= l._id %>"><%= l.title %></a></h2>
+              <% if (l.ratingCount > 0) { %>
+                <span class="rating" title="<%= l.ratingAvg.toFixed(1) %> out of 5 from <%= l.ratingCount %> <%= l.ratingCount === 1 ? 'review' : 'reviews' %>"><i class="fa-solid fa-star" aria-hidden="true"></i> <%= l.ratingAvg.toFixed(1) %> <span class="rating__n">(<%= l.ratingCount %>)</span></span>
+              <% } %>
+            </div>
+            <p class="stay__place"><%= placeOf(l) %></p>
+            <p class="stay__price"><strong><%= rupees(l.price) %></strong> per night</p>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+
+    <% if (pages > 1) { %>
+      <% const start = Math.max(1, Math.min(page - 2, pages - 4)); const end = Math.min(pages, start + 4); %>
+      <nav class="pager" aria-label="Pages of results">
+        <% if (page > 1) { %><a class="pager__link" href="<%= linkTo({ page: page - 1 }) %>" rel="prev">Previous</a><% } %>
+        <% for (let p = start; p <= end; p++) { %>
+          <a class="pager__link<%= p === page ? ' is-current' : '' %>" href="<%= linkTo({ page: p }) %>"<%- p === page ? ' aria-current="page"' : '' %> aria-label="Page <%= p %>"><%= p %></a>
+        <% } %>
+        <% if (page < pages) { %><a class="pager__link" href="<%= linkTo({ page: page + 1 }) %>" rel="next">Next</a><% } %>
+      </nav>
+    <% } %>
+  <% } %>
+</div>

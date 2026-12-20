@@ -1,0 +1,143 @@
+<% layout("layouts/boilerplate") %>
+<% const rupees = (n) => "₹" + Number(n).toLocaleString("en-IN"); %>
+<% const ratingLabels = { 5: "Amazing", 4: "Very good", 3: "Average", 2: "Not good", 1: "Terrible" }; %>
+<% const hasMap = Boolean(mapToken); %>
+<% const place = listing.location === listing.country ? listing.location : `${listing.location}, ${listing.country}`; %>
+
+<div class="container-xl stay-page">
+  <a class="back-link" href="/listings"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i> All stays</a>
+
+  <header class="stay-head">
+    <h1><%= listing.title %></h1>
+    <p class="stay-head__meta">
+      <% if (ratingCount > 0) { %>
+        <span class="rating"><i class="fa-solid fa-star" aria-hidden="true"></i> <%= ratingAvg.toFixed(1) %></span>
+        <a href="#reviews"><%= ratingCount %> <%= ratingCount === 1 ? "review" : "reviews" %></a>
+      <% } else { %>
+        <a href="#reviews">No reviews yet</a>
+      <% } %>
+      <span><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <%= place %></span>
+    </p>
+  </header>
+
+  <figure class="stay-photo">
+    <img src="<%= img(listing.image && listing.image.url, 1400) %>" alt="<%= listing.title %>" width="1400" height="800" fetchpriority="high" decoding="async">
+  </figure>
+
+  <div class="stay-layout">
+    <div class="stay-main">
+      <section class="stay-section">
+        <p class="host-line">
+          <span class="avatar avatar--lg" aria-hidden="true"><%= listing.owner ? listing.owner.username.charAt(0).toUpperCase() : "?" %></span>
+          <span>
+            <strong>Hosted by <%= listing.owner ? listing.owner.username : "a former member" %></strong>
+            <span class="muted"><%= listing.category || "Stay" %></span>
+          </span>
+        </p>
+      </section>
+
+      <section class="stay-section" aria-labelledby="about-title">
+        <h2 id="about-title">About this stay</h2>
+        <p class="prose"><%= listing.description %></p>
+      </section>
+
+      <section class="stay-section" aria-labelledby="where-title">
+        <h2 id="where-title">Where you'll be</h2>
+        <p class="muted"><%= place %></p>
+        <% if (hasMap) { %>
+          <div id="map" class="map" role="region" aria-label="Map of <%= listing.location %>"
+               data-token="<%= mapToken %>"
+               data-lng="<%= listing.geometry.coordinates[0] %>"
+               data-lat="<%= listing.geometry.coordinates[1] %>"
+               data-label="<%= listing.location %>"></div>
+          <p class="map-note">Exact address is shared by the host after you get in touch.</p>
+        <% } else { %>
+          <div class="map map--empty">Map not available for this stay.</div>
+        <% } %>
+      </section>
+
+      <section class="stay-section" id="reviews" aria-labelledby="reviews-title">
+        <h2 id="reviews-title">
+          <% if (ratingCount > 0) { %>
+            <i class="fa-solid fa-star star-gold" aria-hidden="true"></i> <%= ratingAvg.toFixed(1) %> · <%= ratingCount %> <%= ratingCount === 1 ? "review" : "reviews" %>
+          <% } else { %>Reviews<% } %>
+        </h2>
+
+        <% if (!currUser) { %>
+          <p class="callout"><a href="/login">Log in</a> to share your experience of this stay.</p>
+        <% } else if (isHost) { %>
+          <p class="callout">Guests can review your stay here. Hosts can't review their own listing.</p>
+        <% } else if (hasReviewed) { %>
+          <p class="callout">You've reviewed this stay. Thank you! You can delete your review below to write a new one.</p>
+        <% } else { %>
+          <form class="review-form needs-validation" action="/listings/<%= listing._id %>/reviews" method="POST" novalidate>
+            <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+            <fieldset class="star-input">
+              <legend>Your rating</legend>
+              <div class="star-input__row">
+                <% for (let i = 5; i >= 1; i--) { %>
+                  <input type="radio" id="rating-<%= i %>" name="review[rating]" value="<%= i %>" required>
+                  <label for="rating-<%= i %>" title="<%= ratingLabels[i] %>"><span class="visually-hidden"><%= i %> <%= i === 1 ? "star" : "stars" %>, <%= ratingLabels[i] %></span></label>
+                <% } %>
+              </div>
+              <div class="invalid-feedback">Choose a rating from 1 to 5 stars.</div>
+            </fieldset>
+            <div class="field">
+              <label for="comment">Your review</label>
+              <textarea id="comment" name="review[comment]" rows="4" minlength="3" maxlength="1000" required placeholder="What did you like? What should other guests know?"></textarea>
+              <div class="invalid-feedback">Please write at least a few words.</div>
+            </div>
+            <button class="btn btn-brand" type="submit">Post review</button>
+          </form>
+        <% } %>
+
+        <% if (listing.reviews.length) { %>
+          <ul class="review-list">
+            <% for (const review of listing.reviews) { %>
+              <li class="review">
+                <div class="review__head">
+                  <span class="avatar" aria-hidden="true"><%= review.author ? review.author.username.charAt(0).toUpperCase() : "?" %></span>
+                  <div>
+                    <strong><%= review.author ? review.author.username : "Former member" %></strong>
+                    <span class="muted"><%= review.createdAt ? new Date(review.createdAt).toLocaleDateString("en-IN", { month: "long", year: "numeric" }) : "" %></span>
+                  </div>
+                </div>
+                <span class="stars" style="--rating: <%= review.rating %>" role="img" aria-label="<%= review.rating %> out of 5 stars"></span>
+                <p class="prose"><%= review.comment %></p>
+                <% if (currUser && review.author && currUser._id.equals(review.author._id)) { %>
+                  <form action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE" method="POST" data-confirm="Delete your review?">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+                    <button class="btn btn-quiet btn-sm" type="submit">Delete review</button>
+                  </form>
+                <% } %>
+              </li>
+            <% } %>
+          </ul>
+        <% } %>
+      </section>
+    </div>
+
+    <aside class="stay-side" aria-label="Price and actions">
+      <div class="price-card">
+        <p class="price-card__price"><strong><%= rupees(listing.price) %></strong> <span>per night</span></p>
+        <dl class="price-card__facts">
+          <div><dt>Type</dt><dd><%= listing.category || "Stay" %></dd></div>
+          <div><dt>Place</dt><dd><%= place %></dd></div>
+          <div><dt>Host</dt><dd><%= listing.owner ? listing.owner.username : "Former member" %></dd></div>
+        </dl>
+        <button class="btn btn-brand w-100" type="button" data-share data-title="<%= listing.title %>"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Share this stay</button>
+        <p class="price-card__hint" data-share-status role="status" aria-live="polite"></p>
+
+        <% if (isHost) { %>
+          <div class="price-card__host">
+            <a class="btn btn-outline-brand w-100" href="/listings/<%= listing._id %>/edit">Edit stay</a>
+            <form action="/listings/<%= listing._id %>?_method=DELETE" method="POST" data-confirm="Delete this stay and all of its reviews? This can't be undone.">
+              <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+              <button class="btn btn-danger-soft w-100" type="submit">Delete stay</button>
+            </form>
+          </div>
+        <% } %>
+      </div>
+    </aside>
+  </div>
+</div>

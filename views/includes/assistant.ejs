@@ -1,0 +1,35 @@
+<div class="assistant" id="assistant" data-endpoint="/assistant/message" data-reset="/assistant/reset">
+  <button class="assistant__fab" id="assistant-open" type="button" aria-expanded="false" aria-controls="assistant-panel">
+    <i class="fa-regular fa-comments" aria-hidden="true"></i>
+    <span class="assistant__fab-label">Trip assistant</span>
+  </button>
+
+  <section class="assistant__panel" id="assistant-panel" role="dialog" aria-labelledby="assistant-title" hidden>
+    <header class="assistant__head">
+      <div>
+        <h2 id="assistant-title">Trip assistant</h2>
+        <p>Ask about stays, places and budgets.</p>
+      </div>
+      <div class="assistant__tools">
+        <button type="button" class="assistant__icon" id="assistant-clear" aria-label="Start a new conversation" title="New conversation"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i></button>
+        <button type="button" class="assistant__icon" id="assistant-close" aria-label="Close assistant"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      </div>
+    </header>
+
+    <div class="assistant__log" id="assistant-log" role="log" aria-live="polite">
+      <div class="msg msg--bot">Hi! Tell me where you're going, what kind of stay you like or your budget, and I'll point you to places on Wanderlust.</div>
+    </div>
+
+    <div class="assistant__suggestions" id="assistant-suggestions">
+      <button type="button" class="chip" data-prompt="Show me stays in the mountains">Mountain stays</button>
+      <button type="button" class="chip" data-prompt="What are the cheapest rooms?">Cheapest rooms</button>
+      <button type="button" class="chip" data-prompt="Which stays have a pool?">Stays with a pool</button>
+    </div>
+
+    <form class="assistant__form" id="assistant-form" autocomplete="off">
+      <label class="visually-hidden" for="assistant-input">Your question</label>
+      <input id="assistant-input" type="text" maxlength="500" placeholder="Ask about a place or budget" required>
+      <button type="submit" class="btn btn-brand" id="assistant-send" aria-label="Send"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button>
+    </form>
+  </section>
+</div>

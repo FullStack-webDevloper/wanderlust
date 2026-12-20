@@ -1,0 +1,60 @@
+<%# Expects: action, submitLabel, isEdit, values, categories, listing (edit only) %>
+<form class="form-card needs-validation" action="<%= action %>" method="POST" enctype="multipart/form-data" novalidate>
+  <div class="field">
+    <label for="title">Title</label>
+    <input id="title" name="listing[title]" type="text" minlength="3" maxlength="120" required value="<%= values.title || '' %>" placeholder="e.g. Sunlit loft near the old town">
+    <div class="invalid-feedback">Give your stay a title (3–120 characters).</div>
+  </div>
+
+  <div class="field">
+    <label for="description">Description</label>
+    <textarea id="description" name="listing[description]" rows="6" minlength="10" maxlength="2000" required placeholder="What makes this place special? Mention the space, the view and what's nearby."><%= values.description || '' %></textarea>
+    <div class="invalid-feedback">Describe your stay in at least 10 characters.</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field">
+      <label for="category">Type of stay</label>
+      <select id="category" name="listing[category]" required>
+        <option value="" disabled<%= values.category ? "" : " selected" %>>Choose a type</option>
+        <% for (const c of categories) { %><option value="<%= c.name %>"<%= values.category === c.name ? " selected" : "" %>><%= c.name %></option><% } %>
+      </select>
+      <div class="invalid-feedback">Choose a type of stay.</div>
+    </div>
+    <div class="field">
+      <label for="price">Price per night (₹)</label>
+      <input id="price" name="listing[price]" type="number" inputmode="numeric" min="0" max="10000000" step="1" required value="<%= values.price ?? '' %>" placeholder="2500">
+      <div class="invalid-feedback">Enter a price of ₹0 or more.</div>
+    </div>
+  </div>
+
+  <div class="field-row">
+    <div class="field">
+      <label for="location">City or area</label>
+      <input id="location" name="listing[location]" type="text" minlength="2" maxlength="120" required value="<%= values.location || '' %>" placeholder="Jaipur">
+      <div class="invalid-feedback">Where is your stay?</div>
+    </div>
+    <div class="field">
+      <label for="country">Country</label>
+      <input id="country" name="listing[country]" type="text" minlength="2" maxlength="80" required value="<%= values.country || '' %>" placeholder="India">
+      <div class="invalid-feedback">Which country is it in?</div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="image"><%= isEdit ? "Replace the photo (optional)" : "Photo" %></label>
+    <% if (isEdit && listing.image && listing.image.url) { %>
+      <img class="photo-preview" id="imagePreview" src="<%= img(listing.image.url, 600) %>" alt="Current photo of <%= listing.title %>" width="600" height="400">
+    <% } else { %>
+      <img class="photo-preview" id="imagePreview" alt="Preview of your photo" hidden>
+    <% } %>
+    <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" data-preview="#imagePreview" data-max-mb="5"<%= isEdit ? "" : " required" %>>
+    <div class="form-hint">JPG, PNG or WebP, up to 5 MB. A bright landscape photo works best.</div>
+    <div class="invalid-feedback">Add a photo of your stay.</div>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-brand" type="submit"><%= submitLabel %></button>
+    <a class="btn btn-quiet" href="<%= isEdit ? '/listings/' + listing._id : '/listings' %>">Cancel</a>
+  </div>
+</form>

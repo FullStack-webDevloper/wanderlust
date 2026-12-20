@@ -1,0 +1,28 @@
+<% layout("layouts/boilerplate") %>
+<div class="container-xl auth">
+  <aside class="auth__panel" aria-hidden="true">
+    <h2>Welcome back.</h2>
+    <p>Pick up where you left off: your stays, your reviews and your trip ideas.</p>
+  </aside>
+  <section class="auth__form" aria-labelledby="login-title">
+    <h1 id="login-title">Log in</h1>
+    <p class="muted">New here? <a href="/signup">Create an account</a></p>
+    <form action="/login" method="POST" class="needs-validation" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" autocomplete="username" required maxlength="60" value="<%= values.username || '' %>">
+        <div class="invalid-feedback">Enter your username.</div>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="password-wrap">
+          <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="128">
+          <button type="button" class="password-toggle" data-toggle-password="#password" aria-label="Show password"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>
+        </div>
+        <div class="invalid-feedback">Enter your password.</div>
+      </div>
+      <button class="btn btn-brand w-100" type="submit">Log in</button>
+    </form>
+  </section>
+</div>

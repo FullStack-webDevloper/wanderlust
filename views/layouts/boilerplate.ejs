@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title ? `${title} · Wanderlust` : "Wanderlust · Stays for every kind of trip" %></title>
+  <meta name="description" content="<%= description || 'Find rooms, mountain cabins, castles and pool villas hosted by people who know the place.' %>">
+  <meta property="og:site_name" content="Wanderlust">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="<%= title || 'Wanderlust' %>">
+  <meta property="og:description" content="<%= description || 'Find rooms, mountain cabins, castles and pool villas hosted by people who know the place.' %>">
+  <% if (ogImage) { %><meta property="og:image" content="<%= img(ogImage, 1200) %>"><% } %>
+  <meta name="theme-color" content="#0D4F57">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/vendor/fonts/young-serif/latin-400.css">
+  <link rel="stylesheet" href="/vendor/fonts/hanken-grotesk/wght.css">
+  <% if (mapToken) { %><link rel="stylesheet" href="/vendor/mapbox-gl/mapbox-gl.css"><% } %>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <%- include("../includes/navbar") %>
+  <main id="main">
+    <%- include("../includes/flash") %>
+    <%- body %>
+  </main>
+  <%- include("../includes/footer") %>
+  <% if (assistantEnabled) { %><%- include("../includes/assistant") %><% } %>
+
+  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
+  <script src="/js/safe-markdown.js" defer></script>
+  <script src="/js/main.js" defer></script>
+  <% if (assistantEnabled) { %><script src="/js/chat.js" defer></script><% } %>
+  <% if (mapToken) { %>
+  <script src="/vendor/mapbox-gl/mapbox-gl.js" defer></script>
+  <script src="/js/map.js" defer></script>
+  <% } %>
+</body>
+</html>

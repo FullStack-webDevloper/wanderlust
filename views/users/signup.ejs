@@ -1,0 +1,35 @@
+<% layout("layouts/boilerplate") %>
+<div class="container-xl auth">
+  <aside class="auth__panel" aria-hidden="true">
+    <h2>Host a stay or find one, with one account.</h2>
+    <p>Save your reviews, list your place and ask the trip assistant for ideas.</p>
+  </aside>
+  <section class="auth__form" aria-labelledby="signup-title">
+    <h1 id="signup-title">Create your account</h1>
+    <p class="muted">Already have one? <a href="/login">Log in</a></p>
+    <form action="/signup" method="POST" class="needs-validation" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" autocomplete="username" required minlength="3" maxlength="30" pattern="[A-Za-z0-9_.\-]{3,30}" value="<%= values.username || '' %>">
+        <div class="form-hint">3–30 characters: letters, numbers, dots, dashes and underscores.</div>
+        <div class="invalid-feedback">Pick a username using letters, numbers, dots, dashes or underscores.</div>
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" value="<%= values.email || '' %>">
+        <div class="invalid-feedback">Enter a valid email address.</div>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="password-wrap">
+          <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128">
+          <button type="button" class="password-toggle" data-toggle-password="#password" aria-label="Show password"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>
+        </div>
+        <div class="form-hint">At least 8 characters.</div>
+        <div class="invalid-feedback">Passwords need at least 8 characters.</div>
+      </div>
+      <button class="btn btn-brand w-100" type="submit">Create account</button>
+    </form>
+  </section>
+</div>

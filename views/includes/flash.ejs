@@ -1,0 +1,12 @@
+<% const notes = [].concat((error || []).map((m) => ({ kind: "error", m })), (success || []).map((m) => ({ kind: "success", m }))); %>
+<% if (notes.length) { %>
+<div class="container-xl flash-stack" role="status" aria-live="polite">
+  <% for (const n of notes) { %>
+    <div class="flash flash--<%= n.kind %> alert alert-dismissible fade show" role="<%= n.kind === 'error' ? 'alert' : 'status' %>">
+      <i class="fa-solid <%= n.kind === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check' %>" aria-hidden="true"></i>
+      <span><%= n.m %></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Dismiss message"></button>
+    </div>
+  <% } %>
+</div>
+<% } %>
